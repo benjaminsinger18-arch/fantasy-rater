@@ -5,13 +5,13 @@
 1. The React client (`client/src/App.tsx`) lazy-loads one component per route and attaches the Clerk session token to every request through an axios instance (`client/src/lib/api.ts`, base URL `VITE_API_URL`, default `/api`).
 2. Express (`server/src/index.ts`) applies `helmet`, a CORS allow-list (`CLIENT_URL`, the Vercel domain and raterzone.xyz), a global rate limit, a stricter limit on the player-photo proxy, and a 1 MB JSON body limit. The Stripe webhook route is mounted before the JSON parser so it receives the raw body.
 3. Each feature router guards itself with `requireAuth(tier)` (verifies the Clerk token and loads the user's plan) and `checkUsage(feature, dailyFreeLimit)` (returns HTTP 402 when a free user is over their daily count; Pro users are unlimited).
-4. Scoring logic runs in pure services. Claude is called only for the written analysis, and that text is streamed.
+4. Scoring logic runs in pure services. Gemini is called only for the written analysis, and that text is streamed.
 
 ## Routers (`server/src/routes/`)
 
 | Route | What it does |
 | --- | --- |
-| `/api/trade` | Rates a proposed trade: `services/rater.ts` scores each side (rank, recent points, injury penalty), computes a fairness ratio and a verdict from Great Deal to Horrible Deal, then queues a Claude analysis |
+| `/api/trade` | Rates a proposed trade: `services/rater.ts` scores each side (rank, recent points, injury penalty), computes a fairness ratio and a verdict from Great Deal to Horrible Deal, then queues an AI analysis |
 | `/api/team` | Grades a whole roster by position group |
 | `/api/startsit` | Compares two or more players for a given week |
 | `/api/waiver` | Ranks free agents for a league |
@@ -20,7 +20,7 @@
 | `/api/matchup` | Head-to-head analysis for the current week |
 | `/api/players` | Rankings, search, and a cached photo proxy |
 | `/api/league`, `/api/leagues` | Import and save leagues from Sleeper, ESPN, Yahoo, FPL and IPL (`services/platforms/`) |
-| `/api/analyze` | Server-sent events stream of Claude's text for a previously queued prompt |
+| `/api/analyze` | Server-sent events stream of the AI text for a previously queued prompt |
 | `/api/chat` | Free-form fantasy chat with league context |
 | `/api/live` | Live scoring for the user's matchup |
 | `/api/auth` | Yahoo OAuth start and callback |
@@ -30,7 +30,7 @@
 
 ## Streaming
 
-A rating endpoint builds the prompt (`services/claude.ts`, which sanitizes user-supplied names to block prompt injection), hashes it with SHA-256, stores it, and returns the hash. The client then opens `GET /api/analyze/stream?hash=...`. The server sets `Content-Type: text/event-stream`, forwards each Claude token as `data: {"text": "..."}`, ends with `data: [DONE]`, and saves the finished text to `trade_history`. The UI renders tokens as they arrive.
+A rating endpoint builds the prompt (`services/claude.ts` + `services/llm.ts`, which sanitizes user-supplied names to block prompt injection), hashes it with SHA-256, stores it, and returns the hash. The client then opens `GET /api/analyze/stream?hash=...`. The server sets `Content-Type: text/event-stream`, forwards each token as `data: {"text": "..."}`, ends with `data: [DONE]`, and saves the finished text to `trade_history`. The UI renders tokens as they arrive.
 
 ## Simulation
 

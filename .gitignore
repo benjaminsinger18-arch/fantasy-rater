@@ -10,3 +10,5 @@ build/
 Thumbs.db
 server/data/
 .expo/
+.env.local
+.vercel

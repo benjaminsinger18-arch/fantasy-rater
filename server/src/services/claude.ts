@@ -1,12 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { streamText } from './llm.js';
 import { cache, TTL } from '../cache/memcache.js';
 import type { RaterPlayer } from './rater.js';
-
-let _anthropic: Anthropic | undefined;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 function getSystemPrompt(): string {
   return `You are a fantasy sports buddy who talks like a real person — fun, confident, and to the point. Keep it to 2-3 sentences max. No bullet lists, no markdown headers, no fancy jargon. Use simple everyday words. Be direct and tell it like it is.
@@ -192,20 +186,12 @@ export async function streamAnalysis(
   }
 
   try {
-    const stream = await getAnthropic().messages.stream({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 200,
+    const fullText = await streamText({
       system: getSystemPrompt(),
       messages: [{ role: 'user', content: prompt }],
+      maxTokens: 200,
+      onText: onChunk,
     });
-
-    let fullText = '';
-    for await (const chunk of stream) {
-      if (chunk.type === 'content_block_delta' && chunk.delta.type === 'text_delta') {
-        fullText += chunk.delta.text;
-        onChunk(chunk.delta.text);
-      }
-    }
 
     cache.set(cacheKey, fullText, TTL.CLAUDE_ANALYSIS);
     onDone(fullText);

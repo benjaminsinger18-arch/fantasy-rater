@@ -1,14 +1,9 @@
 import { Router } from 'express';
-import Anthropic from '@anthropic-ai/sdk';
+import { streamText } from '../services/llm.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { checkUsage } from '../middleware/usageLimit.js';
 
 const router = Router();
-let _anthropic: Anthropic | undefined;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -86,26 +81,22 @@ router.post('/', requireAuth('free'), checkUsage('chat', 20), async (req, res) =
   // CORS is handled by the app-level cors() middleware — do not override with wildcard here
   res.flushHeaders();
 
-  const stream = getAnthropic().messages.stream({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 800,
-    system: systemPrompt,
-    messages: messages.slice(-12), // last 12 turns for context
-  });
-
-  req.on('close', () => { stream.abort(); res.end(); });
+  const abort = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) abort.abort(); });
 
   try {
-    stream.on('text', (text) => {
-      res.write(`data: ${JSON.stringify({ text })}\n\n`);
+    await streamText({
+      system: systemPrompt,
+      messages: messages.slice(-12), // last 12 turns for context
+      maxTokens: 800,
+      signal: abort.signal,
+      onText: (text) => res.write(`data: ${JSON.stringify({ text })}\n\n`),
     });
-
-    await stream.finalMessage();
     res.write('data: [DONE]\n\n');
     res.end();
   } catch (err) {
     if (!res.writableEnded) {
-      const msg = err instanceof Error ? err.message : 'Claude error';
+      const msg = err instanceof Error ? err.message : 'AI error';
       res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
       res.end();
     }

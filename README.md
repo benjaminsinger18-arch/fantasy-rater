@@ -1,6 +1,6 @@
 # FantasyRater
 
-**Import your Sleeper, ESPN or Yahoo league and get Claude-powered trade grades, start/sit calls, waiver targets, a draft assistant and a 500-run Monte Carlo playoff predictor, streamed live.**
+**Import your Sleeper, ESPN or Yahoo league and get AI trade grades, start/sit calls, waiver targets, a draft assistant and a 500-run Monte Carlo playoff predictor, streamed live.**
 
 [![CI](https://github.com/benjaminsinger18-arch/fantasy-rater/actions/workflows/ci.yml/badge.svg)](https://github.com/benjaminsinger18-arch/fantasy-rater/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/benjaminsinger18-arch/fantasy-rater)](LICENSE)
@@ -13,7 +13,7 @@
 
 ## What it does
 
-- **Trade Rater.** Score both sides on rank, recent points and injuries, get a fairness ratio and a verdict from Great Deal to Horrible Deal, then read Claude's reasoning as it streams in. Share the result as an image card.
+- **Trade Rater.** Score both sides on rank, recent points and injuries, get a fairness ratio and a verdict from Great Deal to Horrible Deal, then read the AI's reasoning as it streams in. Share the result as an image card.
 - **Team Rater, Start/Sit, Waiver Wire, Draft Assistant, Lineup Optimizer, Matchup Analyzer.** The same scoring engine applied to a roster, a lineup decision, the free-agent pool, a live draft, a weekly lineup and a head-to-head.
 - **League Predictor.** A 500-run Monte Carlo simulation of the rest of the season gives playoff odds and projected seeds.
 - **Live Scoring and Player Rankings** for the current week.
@@ -29,7 +29,7 @@ flowchart LR
     L["League imports<br/>Sleeper · ESPN · Yahoo OAuth<br/>FPL · IPL"] --> API
     C[Clerk sign-in] --> API["Express API<br/>helmet · CORS allow-list<br/>rate limits · usage caps"]
     API --> R["Scoring services<br/>rater · lineup optimizer"]
-    R --> CL["Claude Sonnet<br/>trade · team · start/sit<br/>waiver · draft · chat"]
+    R --> CL["Gemini Flash-Lite<br/>trade · team · start/sit<br/>waiver · draft · chat"]
     CL -- "SSE token stream" --> UI["React + Vite PWA"]
     API --> MC["Monte Carlo<br/>playoff simulator<br/>(500 seasons)"] --> UI
     API --> DB[(Turso / libSQL)]
@@ -38,7 +38,7 @@ flowchart LR
     UI --> SC["Trade share card<br/>(html2canvas)"]
 ```
 
-A rating request is scored by pure TypeScript first, so the verdict appears instantly. The prompt for the written analysis is sanitized, hashed and queued, and the client opens a server-sent events stream that renders each Claude token as it arrives. Everything that costs money sits behind Clerk auth and a per-feature daily cap for free users.
+A rating request is scored by pure TypeScript first, so the verdict appears instantly. The prompt for the written analysis is sanitized, hashed and queued, and the client opens a server-sent events stream that renders each token as it arrives. Everything that costs money sits behind Clerk auth and a per-feature daily cap for free users.
 
 ## Tech stack
 
@@ -47,7 +47,7 @@ A rating request is scored by pure TypeScript first, so the verdict appears inst
 | Client | React 18, Vite 5, TypeScript, Tailwind 3, Framer Motion | Fast lazy-loaded routes with page transitions; installable through `vite-plugin-pwa` |
 | Auth | Clerk | Hosted sign-in on web and mobile, verified server-side with `@clerk/backend` |
 | API | Express 4, TypeScript (ESM), Node 20 | One codebase runs as a Vercel function and a long-lived Railway process |
-| AI | Anthropic SDK, Claude Sonnet | Streams analysis token by token over SSE |
+| AI | Gemini Flash-Lite (free tier, REST) | Streams analysis token by token over SSE |
 | Data | Turso (libSQL) | Serverless SQLite with a local file fallback in development |
 | Billing | Stripe Checkout and signature-verified webhooks | Free vs. Pro tiers enforced per feature per day |
 | Alerts | node-cron, web-push, Resend | Injury alerts every 15 minutes, weekly digest on Mondays |
@@ -58,7 +58,7 @@ A rating request is scored by pure TypeScript first, so the verdict appears inst
 ```bash
 git clone https://github.com/benjaminsinger18-arch/fantasy-rater.git
 cd fantasy-rater && npm run install:all
-cp server/.env.example server/.env && cp client/.env.example client/.env   # add Anthropic + Clerk keys
+cp server/.env.example server/.env && cp client/.env.example client/.env   # add Gemini + Clerk keys
 npm run dev          # server :3001, client :5173 (Windows cmd: run dev:server and dev:client separately)
 ```
 
@@ -66,7 +66,7 @@ Every variable, the Vercel and Railway layout, the Stripe webhook and Yahoo OAut
 
 ## Engineering highlights
 
-- **Streaming analysis over SSE** with the prompt hashed and queued server-side, so the slow part (Claude) never blocks the verdict and the UI renders incrementally.
+- **Streaming analysis over SSE** with the prompt hashed and queued server-side, so the slow part (the model) never blocks the verdict and the UI renders incrementally.
 - **Security defaults on a paid API.** `helmet`, an explicit CORS allow-list, global and per-route rate limits, a 1 MB body cap, Clerk token verification on every feature route, and prompt-input sanitization before any user text reaches the model.
 - **Usage caps as middleware.** `checkUsage(feature, n)` returns HTTP 402 when a free user is over their daily count; Pro status comes from Stripe through signature-verified webhooks mounted ahead of the JSON parser.
 - **Monte Carlo playoff odds.** 500 simulated seasons with Gaussian scoring noise, in a pure function that is trivial to test.

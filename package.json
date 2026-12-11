@@ -12,7 +12,6 @@
     "start": "cd server && npm start"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.36.3",
     "@clerk/backend": "^3.2.2",
     "@libsql/client": "^0.14.0",
     "axios": "^1.7.2",

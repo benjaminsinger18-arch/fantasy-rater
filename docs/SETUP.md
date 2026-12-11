@@ -5,7 +5,7 @@
 ```text
 fantasy-rater/
 ├── client/   # React 18 + Vite PWA (Clerk sign-in, Tailwind, Framer Motion)
-├── server/   # Express 4 + TypeScript API (Claude, Turso, Stripe, Resend, web-push)
+├── server/   # Express 4 + TypeScript API (Gemini, Turso, Stripe, Resend, web-push)
 ├── mobile/   # Expo 52 app (Clerk, expo-notifications); see mobile/README.md
 └── api/      # Vercel serverless adapter that re-exports the Express app
 ```
@@ -31,7 +31,7 @@ npm run dev                  # server on :3001, client on :5173 (proxies /api)
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Yes | Every AI feature (Claude Sonnet) |
+| `GEMINI_API_KEY` | Yes | Every AI feature (Gemini Flash-Lite, free tier) |
 | `CLERK_SECRET_KEY` | Yes | Verifies the sign-in token the client sends |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Yes in production | libSQL database for prefs, saved leagues, usage limits, trade history. Leave unset to use a local SQLite file under `server/data/` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | For billing | Pro subscription checkout and the signature-verified webhook |
