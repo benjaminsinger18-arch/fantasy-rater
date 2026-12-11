@@ -283,7 +283,7 @@ export function PlayerRankings() {
                 <BarChart3 size={24} className="text-slate-600" />
               </div>
               <div className="text-slate-400 text-sm font-medium">Player Analysis</div>
-              <div className="text-slate-600 text-xs leading-relaxed">Hover over any player card for instant AI-powered stats analysis</div>
+              <div className="text-muted text-xs leading-relaxed">Hover a card</div>
             </motion.div>
           )}
         </AnimatePresence>

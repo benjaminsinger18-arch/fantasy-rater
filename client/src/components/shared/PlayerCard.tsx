@@ -201,13 +201,13 @@ function SlotDigit({ target, delay }: { target: number; delay: number }) {
         style={{ display: 'flex', flexDirection: 'column' }}
         initial={{ y: 0 }}
         animate={{ y: -target * DIGIT_HEIGHT }}
-        transition={{ delay, duration: 0.55, type: 'spring', stiffness: 180, damping: 18 }}
+        transition={{ delay, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       >
         {Array.from({ length: 10 }, (_, n) => (
           <span
             key={n}
-            style={{ height: DIGIT_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            className="text-4xl font-display font-black tracking-tight"
+            style={{ height: DIGIT_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+            className="text-4xl leading-none font-display font-black tracking-tight"
           >
             {n}
           </span>

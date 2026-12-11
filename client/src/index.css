@@ -174,3 +174,9 @@ h3 { letter-spacing: 0.01em; }
   background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
   background-size: 24px 24px;
 }
+
+/* Dark, thin scrollbars (the default white bar showed on the sidebar) */
+* { scrollbar-width: thin; scrollbar-color: #3F3F46 transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 9999px; }
