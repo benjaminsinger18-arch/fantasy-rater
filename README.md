@@ -9,7 +9,7 @@
 ![Vite 5](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
 ![Express 4](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 
-**Live:** <https://fantasy-rater.vercel.app>. Sign in with Clerk; the free tier includes a few AI calls per feature per day.
+**Live:** <https://raterzone.xyz> (fallback: <https://fantasy-rater.vercel.app>). Sign in with Clerk; the free tier includes a few AI calls per feature per day.
 
 ## What it does
 
@@ -72,11 +72,11 @@ Every variable, the Vercel and Railway layout, the Stripe webhook and Yahoo OAut
 - **Monte Carlo playoff odds.** 500 simulated seasons with Gaussian scoring noise, in a pure function that is trivial to test.
 - **Five platform adapters** map Sleeper, ESPN, Yahoo, FPL and IPL into one `Player` and `League` shape, so every feature is platform-agnostic.
 - **One Express app, two runtimes.** A one-line adapter in `api/[...path].ts` exports the app as a Vercel function; Railway runs the same app for cron and SSE.
-- **Typecheck and build in CI** for both workspaces on every push.
+- **Typecheck and build in CI** for both workspaces on every push, plus Vitest unit tests for the playoff simulator (seeded RNG, Fisher-Yates shuffle).
 
 ## Roadmap
 
-- Unit tests for the rater, lineup optimizer and playoff simulator.
+- Unit tests for the rater and lineup optimizer (playoff simulator done).
 - NBA support in the client (the server already accepts it).
 - Persist chat history per league.
 - Replace the shared-secret mobile config with per-user API keys.
